@@ -45,6 +45,7 @@ public class StylishFormatter {
                                 .append(": ")
                                 .append(value.get(1))
                                 .append(System.lineSeparator());
+                default -> throw new IllegalArgumentException("Unknown type: " + value.get(0));
             }
         }
         sb.append("}");

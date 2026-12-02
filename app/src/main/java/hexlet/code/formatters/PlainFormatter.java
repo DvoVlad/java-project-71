@@ -3,6 +3,18 @@ package hexlet.code.formatters;
 import java.util.*;
 
 public class PlainFormatter {
+    public static String valueFormatter(Object value) {
+        if (value == null) {
+            return "null";
+        } else if (value instanceof String) {
+            return "'" + value + "'";
+        } else {
+            return value instanceof ArrayList<?> || value instanceof LinkedHashMap<?, ?>
+                    ? "[complex value]"
+                    : value.toString();
+        }
+    }
+
     public static String format(TreeMap<String, List<Object>> diff) {
         StringBuilder sb = new StringBuilder();
         String separator = System.lineSeparator();
@@ -16,30 +28,8 @@ public class PlainFormatter {
                                 .append("' was removed")
                                 .append(separator);
                 case "changed" -> {
-                    String value1;
-                    String value2;
-                    if (value.get(1) == null) {
-                        value1 = "null";
-                    } else if (value.get(1) instanceof String) {
-                        value1 = "'" + value.get(1) + "'";
-                    } else {
-                        value1 =
-                                value.get(1) instanceof ArrayList<?>
-                                                || value.get(1) instanceof LinkedHashMap<?, ?>
-                                        ? "[complex value]"
-                                        : value.get(1).toString();
-                    }
-                    if (value.get(2) == null) {
-                        value2 = "null";
-                    } else if (value.get(2) instanceof String) {
-                        value2 = "'" + value.get(2) + "'";
-                    } else {
-                        value2 =
-                                value.get(2) instanceof ArrayList<?>
-                                                || value.get(2) instanceof LinkedHashMap<?, ?>
-                                        ? "[complex value]"
-                                        : value.get(2).toString();
-                    }
+                    String value1 = valueFormatter(value.get(1));
+                    String value2 = valueFormatter(value.get(2));
                     sb.append("Property '")
                             .append(key)
                             .append("' was updated. From ")
@@ -50,24 +40,15 @@ public class PlainFormatter {
                     ;
                 }
                 case "added" -> {
-                    String valueAdded;
-                    if (value.get(1) == null) {
-                        valueAdded = "null";
-                    } else if (value.get(1) instanceof String) {
-                        valueAdded = "'" + value.get(1) + "'";
-                    } else {
-                        valueAdded =
-                                value.get(1) instanceof ArrayList<?>
-                                                || value.get(1) instanceof LinkedHashMap<?, ?>
-                                        ? "[complex value]"
-                                        : value.get(1).toString();
-                    }
+                    String valueAdded = valueFormatter(value.get(1));
                     sb.append("Property '")
                             .append(key)
                             .append("' was added with value: ")
                             .append(valueAdded)
                             .append(separator);
                 }
+                case "unchanged" -> {}
+                default -> throw new IllegalArgumentException("Unknown type: " + value.get(0));
             }
         }
         if (!sb.isEmpty()) {
